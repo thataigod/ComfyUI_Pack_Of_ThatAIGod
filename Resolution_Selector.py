@@ -14,6 +14,7 @@ Supports:
 * Three batch-selection shortcuts (Select All, Portraits, Landscapes) via the
   ``js/resolution_selector.js`` frontend extension.
 * Custom W:H ratio via a ``Custom W:H Ratio`` widget.
+* Configurable divisibility (nearest multiple of 8/16/32/64/… up to 512).
 * Optional scale factor for upscale targets.
 * Keyword output for aspect-ratio prompt injection.
 * Live output-pin value labels via the ``that_ai_god.stream`` WebSocket extension.
@@ -28,9 +29,13 @@ from typing import Any
 
 from _utils import (
     DEFAULT_MIN_DIMENSION,
+    DEFAULT_MULTIPLE,
+    ROUNDING_OPTIONS,
     clamp_dimension,
     compute_aspect_ratio_dimensions,
+    min_aligned_dimension,
     round_to_multiple,
+    sanitize_multiple,
 )
 
 logger: logging.Logger = logging.getLogger("ThatAIGod")
@@ -116,19 +121,24 @@ _DEFAULT_CONFIG_JSON: str = json.dumps(
 )
 
 
-def _compute_dimensions_from_min_side(min_side: int, ratio: float) -> tuple[int, int]:
+def _compute_dimensions_from_min_side(min_side: int, ratio: float, multiple: int = DEFAULT_MULTIPLE) -> tuple[int, int]:
     """Compute width and height from a *min_side* pixel budget and aspect *ratio*.
 
     Args:
         min_side: Target pixel count for the *shorter* side of the image.
         ratio: Width-to-height ratio (e.g. ``16/9 ≈ 1.778``). Non-positive or
             NaN ratios fall back to square.
+        multiple: Divisibility granularity (default: :data:`DEFAULT_MULTIPLE` = 8).
 
     Returns:
-        A ``(width, height)`` tuple, both rounded to 8 px and clamped to 64 px.
+        A ``(width, height)`` tuple, both rounded to *multiple* and clamped to an
+        aligned minimum that is itself a multiple.
     """
     if not (ratio > 0):
         ratio = 1.0
+
+    step = max(1, int(multiple))
+    floor_dim = min_aligned_dimension(step)
 
     if ratio >= 1.0:
         h = float(min_side)
@@ -137,12 +147,14 @@ def _compute_dimensions_from_min_side(min_side: int, ratio: float) -> tuple[int,
         w = float(min_side)
         h = min_side / ratio
 
-    width_int = max(round_to_multiple(int(round(w))), DEFAULT_MIN_DIMENSION)
-    height_int = max(round_to_multiple(int(round(h))), DEFAULT_MIN_DIMENSION)
+    width_int = max(round_to_multiple(int(round(w)), step), floor_dim)
+    height_int = max(round_to_multiple(int(round(h)), step), floor_dim)
     return width_int, height_int
 
 
-def _compute_dimensions_from_total_pixels(total_pixels: int, ratio: float) -> tuple[int, int]:
+def _compute_dimensions_from_total_pixels(
+    total_pixels: int, ratio: float, multiple: int = DEFAULT_MULTIPLE
+) -> tuple[int, int]:
     """Compute width and height from a total pixel-area budget and aspect *ratio*.
 
     Solves ``w × h ≈ total_pixels`` with ``w / h = ratio``, i.e.
@@ -152,18 +164,23 @@ def _compute_dimensions_from_total_pixels(total_pixels: int, ratio: float) -> tu
         total_pixels: Target pixel count for the whole image area.
         ratio: Width-to-height ratio (e.g. ``16/9 ≈ 1.778``). Non-positive or
             NaN ratios fall back to square.
+        multiple: Divisibility granularity (default: :data:`DEFAULT_MULTIPLE` = 8).
 
     Returns:
-        A ``(width, height)`` tuple, both rounded to 8 px and clamped to 64 px.
+        A ``(width, height)`` tuple, both rounded to *multiple* and clamped to an
+        aligned minimum that is itself a multiple.
     """
     if not (ratio > 0):
         ratio = 1.0
 
+    step = max(1, int(multiple))
+    floor_dim = min_aligned_dimension(step)
+
     w = math.sqrt(total_pixels * ratio)
     h = math.sqrt(total_pixels / ratio)
 
-    width_int = max(round_to_multiple(int(round(w))), DEFAULT_MIN_DIMENSION)
-    height_int = max(round_to_multiple(int(round(h))), DEFAULT_MIN_DIMENSION)
+    width_int = max(round_to_multiple(int(round(w)), step), floor_dim)
+    height_int = max(round_to_multiple(int(round(h)), step), floor_dim)
     return width_int, height_int
 
 
@@ -345,8 +362,8 @@ class ResolutionSelector:
 
     DESCRIPTION = (
         "Calculates width and height from a pixel budget constrained to the max side, "
-        "the min side, or the total pixel area, with multi-select aspect ratios and "
-        "optional scaling."
+        "the min side, or the total pixel area, with multi-select aspect ratios, "
+        "configurable divisibility and optional scaling."
     )
 
     RETURN_TYPES: tuple[str, ...] = (
@@ -418,6 +435,17 @@ class ResolutionSelector:
                         "max": MAX_SCALE_FACTOR,
                         "step": 0.05,
                         "tooltip": "Multiplier applied to base dimensions for Scaled Width/Height outputs.",
+                    },
+                ),
+                "Divisibility": (
+                    list(ROUNDING_OPTIONS),
+                    {
+                        "default": DEFAULT_MULTIPLE,
+                        "tooltip": (
+                            "Round Width/Height (and Scaled Width/Height) to the nearest multiple of "
+                            "this value. Use 8 for most diffusion models, 64 for SDXL buckets or some "
+                            "video models."
+                        ),
                     },
                 ),
                 "Aspect Ratio Config": (
@@ -500,8 +528,8 @@ class ResolutionSelector:
 
         Args:
             **kwargs: ComfyUI widget values. Expected keys: ``"Limit By"``,
-                ``"Pixels"``, ``"Scale Factor"``, ``"Aspect Ratio Config"``,
-                ``"mode"``, ``"seed"``.
+                ``"Pixels"``, ``"Scale Factor"``, ``"Divisibility"``,
+                ``"Aspect Ratio Config"``, ``"mode"``, ``"seed"``.
 
         Returns:
             A dict with ``"ui"`` values (consumed by ``js/resolution_selector.js``)
@@ -511,6 +539,7 @@ class ResolutionSelector:
         limit_by: str = kwargs.get("Limit By", "Max Side")
         pixels: int = kwargs.get("Pixels", DEFAULT_PIXELS)
         scale_factor: float = kwargs.get("Scale Factor", DEFAULT_SCALE_FACTOR)
+        divisibility: int = sanitize_multiple(kwargs.get("Divisibility", DEFAULT_MULTIPLE))
         config_json: str = kwargs.get("Aspect Ratio Config", _DEFAULT_CONFIG_JSON)
         mode: str = kwargs.get("mode", MODE_DETERMINISTIC)
         seed: int = kwargs.get("seed", 0)
@@ -530,11 +559,11 @@ class ResolutionSelector:
             target_label, ratio_float = random.Random(seed).choice(sorted(active_ratios))
 
         if limit_by == "Min Side":
-            width_int, height_int = _compute_dimensions_from_min_side(pixels, ratio_float)
+            width_int, height_int = _compute_dimensions_from_min_side(pixels, ratio_float, divisibility)
         elif limit_by == "Total Pixels":
-            width_int, height_int = _compute_dimensions_from_total_pixels(pixels, ratio_float)
+            width_int, height_int = _compute_dimensions_from_total_pixels(pixels, ratio_float, divisibility)
         else:
-            width_int, height_int = compute_aspect_ratio_dimensions(pixels, ratio_float)
+            width_int, height_int = compute_aspect_ratio_dimensions(pixels, ratio_float, divisibility)
 
         if target_label in _KEYWORD_MAP:
             keywords: str = _KEYWORD_MAP[target_label]
@@ -544,17 +573,18 @@ class ResolutionSelector:
         guide_size: int = min(width_int, height_int)
         max_size_val: int = max(width_int, height_int)
 
+        floor_dim: int = min_aligned_dimension(divisibility)
         s_width: float = width_int * scale_factor
         s_height: float = height_int * scale_factor
-        scaled_width: int = int(round(s_width / 8) * 8)
-        scaled_height: int = int(round(s_height / 8) * 8)
+        scaled_width: int = max(round_to_multiple(int(round(s_width)), divisibility), floor_dim)
+        scaled_height: int = max(round_to_multiple(int(round(s_height)), divisibility), floor_dim)
 
         actual_mp: float = (width_int * height_int) / 1_000_000
 
         info_string: str = (
             f"Limit By: {limit_by} ({pixels}px)\n"
             f"Ratio:    {target_label} ({ratio_float:.4f})\n"
-            f"Base:     {width_int}x{height_int} ({actual_mp:.2f} MP)\n"
+            f"Base:     {width_int}x{height_int} ({actual_mp:.2f} MP, /{divisibility})\n"
             f"Scaled:   {scaled_width}x{scaled_height} (x{scale_factor})\n"
             f"Keywords: {keywords}"
         )

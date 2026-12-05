@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from _utils import (
+    ROUNDING_OPTIONS,
     ConfigurationError,
     ExternalServiceError,
     InputValidationError,
@@ -15,9 +16,11 @@ from _utils import (
     configure_logging,
     get_logger,
     handle_exceptions,
+    min_aligned_dimension,
     round_down_to_multiple,
     round_to_multiple,
     safe_import,
+    sanitize_multiple,
 )
 
 
@@ -64,6 +67,42 @@ class TestUtils(unittest.TestCase):
         w, h = compute_aspect_ratio_dimensions(1, 1.0)
         self.assertGreaterEqual(w, 64)
         self.assertGreaterEqual(h, 64)
+
+    def test_rounding_options_are_powers_of_two(self):
+        self.assertEqual(ROUNDING_OPTIONS, (1, 2, 4, 8, 16, 32, 64, 128, 256, 512))
+
+    def test_sanitize_multiple_keeps_allowed_option(self):
+        self.assertEqual(sanitize_multiple(64), 64)
+        self.assertEqual(sanitize_multiple("128"), 128)
+
+    def test_sanitize_multiple_snaps_to_nearest(self):
+        self.assertEqual(sanitize_multiple(100), 128)
+        self.assertEqual(sanitize_multiple(48), 32)
+
+    def test_sanitize_multiple_non_numeric_uses_default(self):
+        with self.assertLogs("ThatAIGod", level="WARNING"):
+            self.assertEqual(sanitize_multiple("not-a-number"), 8)
+
+    def test_sanitize_multiple_non_positive_uses_one(self):
+        with self.assertLogs("ThatAIGod", level="WARNING"):
+            self.assertEqual(sanitize_multiple(0), 1)
+
+    def test_min_aligned_dimension(self):
+        self.assertEqual(min_aligned_dimension(8), 64)
+        self.assertEqual(min_aligned_dimension(64), 64)
+        self.assertEqual(min_aligned_dimension(128), 128)
+        self.assertEqual(min_aligned_dimension(512), 512)
+        self.assertEqual(min_aligned_dimension(48), 96)
+
+    def test_compute_aspect_ratio_with_multiple(self):
+        w, h = compute_aspect_ratio_dimensions(2048, 16 / 9, 64)
+        self.assertEqual(w % 64, 0)
+        self.assertEqual(h % 64, 0)
+        self.assertAlmostEqual(w / h, 16 / 9, delta=0.03)
+
+    def test_compute_aspect_ratio_multiple_respects_aligned_floor(self):
+        w, h = compute_aspect_ratio_dimensions(1, 1.0, 128)
+        self.assertEqual((w, h), (128, 128))
 
     def test_safe_import_nonexistent_module(self):
         result = safe_import("nonexistent_module_xyz")

@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import unittest
 
-from _utils import DEFAULT_MIN_DIMENSION
+from _utils import DEFAULT_MIN_DIMENSION, ROUNDING_OPTIONS
 from Resolution_Selector import (
     _ALL_LABELS,
     _DEFAULT_CONFIG_JSON,
@@ -785,6 +785,108 @@ class TestResolutionSelector(unittest.TestCase):
         drawn = [_deck_choice(key, items, random.Random(0)) for _ in range(2)]
         self.assertEqual(set(drawn), set(items))
         self.assertIn(_deck_choice(key, items, random.Random(1)), items)
+
+    # --- Divisibility ---
+
+    def test_input_types_include_divisibility(self):
+        schema = ResolutionSelector.INPUT_TYPES()["required"]
+        self.assertIn("Divisibility", schema)
+        self.assertEqual(list(schema["Divisibility"][0]), list(ROUNDING_OPTIONS))
+
+    def test_default_divisibility_matches_legacy(self):
+        common = {
+            "Limit By": "Max Side",
+            "Pixels": 1024,
+            "Scale Factor": 1.5,
+            "Aspect Ratio Config": _cfg(["Landscape 16:9 (HD)"]),
+            "Custom W:H Ratio": 1.0,
+            "seed": 0,
+        }
+        legacy = self.node.calculate(**common)
+        explicit = self.node.calculate(**{**common, "Divisibility": 8})
+        self.assertEqual(legacy["result"], explicit["result"])
+
+    def test_divisibility_64_max_side_base_and_scaled(self):
+        result = self.node.calculate(
+            **{
+                "Limit By": "Max Side",
+                "Pixels": 2048,
+                "Scale Factor": 1.5,
+                "Aspect Ratio Config": _cfg(["Landscape 16:9 (HD)"]),
+                "Divisibility": 64,
+                "seed": 0,
+            }
+        )
+        for value in (result["result"][0], result["result"][1], result["result"][2], result["result"][3]):
+            self.assertEqual(value % 64, 0)
+
+    def test_divisibility_64_min_side(self):
+        result = self.node.calculate(
+            **{
+                "Limit By": "Min Side",
+                "Pixels": 1024,
+                "Scale Factor": 1.0,
+                "Aspect Ratio Config": _cfg(["Landscape 16:9 (HD)"]),
+                "Divisibility": 64,
+                "seed": 0,
+            }
+        )
+        w, h = result["result"][0], result["result"][1]
+        self.assertEqual(h, 1024)
+        self.assertEqual(w % 64, 0)
+        self.assertEqual(h % 64, 0)
+
+    def test_divisibility_64_total_pixels(self):
+        result = self.node.calculate(
+            **{
+                "Limit By": "Total Pixels",
+                "Pixels": 2_000_000,
+                "Scale Factor": 1.0,
+                "Aspect Ratio Config": _cfg(["Square 1:1"]),
+                "Divisibility": 64,
+                "seed": 0,
+            }
+        )
+        self.assertEqual(result["result"][0] % 64, 0)
+        self.assertEqual(result["result"][1] % 64, 0)
+
+    def test_invalid_divisibility_snaps_to_nearest(self):
+        with self.assertLogs("ThatAIGod", level="WARNING"):
+            result = self.node.calculate(
+                **{
+                    "Limit By": "Max Side",
+                    "Pixels": 1024,
+                    "Scale Factor": 1.0,
+                    "Aspect Ratio Config": _cfg(["Square 1:1"]),
+                    "Divisibility": 48,
+                    "seed": 0,
+                }
+            )
+        self.assertEqual(result["result"][0] % 32, 0)
+        self.assertEqual(result["result"][1] % 32, 0)
+
+    def test_divisibility_aligned_floor(self):
+        result = self.node.calculate(
+            **{
+                "Limit By": "Max Side",
+                "Pixels": 64,
+                "Scale Factor": 1.0,
+                "Aspect Ratio Config": _cfg(["Square 1:1"]),
+                "Divisibility": 512,
+                "seed": 0,
+            }
+        )
+        self.assertEqual((result["result"][0], result["result"][1]), (512, 512))
+
+    def test_dimension_helpers_accept_multiple(self):
+        w, h = _compute_dimensions_from_min_side(2048, 16 / 9, 64)
+        self.assertEqual(h, 2048)
+        self.assertEqual(w % 64, 0)
+        self.assertEqual(h % 64, 0)
+
+        w, h = _compute_dimensions_from_total_pixels(2_000_000, 1.0, 64)
+        self.assertEqual(w % 64, 0)
+        self.assertEqual(h % 64, 0)
 
 
 if __name__ == "__main__":

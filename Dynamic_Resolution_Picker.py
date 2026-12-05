@@ -6,6 +6,7 @@ Provides :class:`DynamicResolution`, which calculates optimal image dimensions
 Supports:
 * 12 named aspect-ratio presets (portrait, landscape, square)
 * 3 random-selection modes (any, portrait-only, landscape-only)
+* Configurable divisibility (nearest multiple of 8/16/32/64/… up to 512)
 * Optional scale factor for upscale targets
 * Keyword output for aspect-ratio prompt injection
 * Live output-pin value labels via the ``that_ai_god.stream`` WebSocket extension
@@ -14,7 +15,17 @@ Supports:
 import random
 from typing import Any
 
-from _utils import DEFAULT_MAX_DIMENSION, DEFAULT_MIN_DIMENSION, clamp_dimension, compute_aspect_ratio_dimensions
+from _utils import (
+    DEFAULT_MAX_DIMENSION,
+    DEFAULT_MIN_DIMENSION,
+    DEFAULT_MULTIPLE,
+    ROUNDING_OPTIONS,
+    clamp_dimension,
+    compute_aspect_ratio_dimensions,
+    min_aligned_dimension,
+    round_to_multiple,
+    sanitize_multiple,
+)
 
 MIN_SCALE_FACTOR: float = 0.1
 MAX_SCALE_FACTOR: float = 8.0
@@ -72,7 +83,8 @@ class DynamicResolution:
     """
 
     DESCRIPTION = (
-        "Calculates width and height from a max side pixel value and aspect ratio, with optional random selection and scaling."
+        "Calculates width and height from a max side pixel value and aspect ratio, with configurable "
+        "divisibility, optional random selection and scaling."
     )
 
     RETURN_TYPES: tuple[str, ...] = (
@@ -148,6 +160,17 @@ class DynamicResolution:
                         "tooltip": "Multiplier applied to base dimensions to produce Scaled Width/Height outputs.",
                     },
                 ),
+                "Divisibility": (
+                    list(ROUNDING_OPTIONS),
+                    {
+                        "default": DEFAULT_MULTIPLE,
+                        "tooltip": (
+                            "Round Width/Height (and Scaled Width/Height) to the nearest multiple of "
+                            "this value. Use 8 for most diffusion models, 64 for SDXL buckets or some "
+                            "video models."
+                        ),
+                    },
+                ),
                 "seed": (
                     "INT",
                     {
@@ -190,14 +213,15 @@ class DynamicResolution:
     def calculate(self, **kwargs: Any) -> dict[str, Any]:
         """Calculate image dimensions and return results for both the UI and downstream nodes.
 
-        Computes base dimensions (rounded to 8 px), scaled dimensions, and supporting
-        metadata for the chosen aspect ratio.  Results are returned in a ComfyUI
-        ``{"ui": {...}, "result": (...)}`` dict so that the frontend extension can
-        update the output-pin labels in real time.
+        Computes base dimensions (rounded to the nearest *Divisibility* multiple),
+        scaled dimensions, and supporting metadata for the chosen aspect ratio.
+        Results are returned in a ComfyUI ``{"ui": {...}, "result": (...)}`` dict so
+        that the frontend extension can update the output-pin labels in real time.
 
         Args:
             **kwargs: ComfyUI widget values.  Expected keys: ``"Max Side Pixels"``,
-                ``"Aspect Ratio"``, ``"Scale Factor"``, ``"seed"``.
+                ``"Aspect Ratio"``, ``"Scale Factor"``, ``"Divisibility"``,
+                ``"seed"``.
 
         Returns:
             A dict with:
@@ -211,6 +235,7 @@ class DynamicResolution:
         max_side: int = kwargs.get("Max Side Pixels", 1024)
         aspect_ratio_label: str = kwargs.get("Aspect Ratio", "Square 1:1")
         scale_factor: float = kwargs.get("Scale Factor", 1.5)
+        divisibility: int = sanitize_multiple(kwargs.get("Divisibility", DEFAULT_MULTIPLE))
         seed: int = kwargs.get("seed", 0)
 
         max_side = clamp_dimension(max_side, DEFAULT_MIN_DIMENSION, DEFAULT_MAX_DIMENSION)
@@ -220,22 +245,21 @@ class DynamicResolution:
         target_label, ratio_float = self._resolve_ratio(aspect_ratio_label, rng)
 
         keywords: str = _KEYWORD_MAP.get(target_label, f"{target_label}, Aspect Ratio")
-        width_int, height_int = compute_aspect_ratio_dimensions(max_side, ratio_float)
+        width_int, height_int = compute_aspect_ratio_dimensions(max_side, ratio_float, divisibility)
 
         guide_size: int = min(width_int, height_int)
         max_size_val: int = max(width_int, height_int)
 
-        s_width: float = width_int * scale_factor
-        s_height: float = height_int * scale_factor
-        scaled_width: int = int(round(s_width / 8) * 8)
-        scaled_height: int = int(round(s_height / 8) * 8)
+        floor_dim: int = min_aligned_dimension(divisibility)
+        scaled_width: int = max(round_to_multiple(int(round(width_int * scale_factor)), divisibility), floor_dim)
+        scaled_height: int = max(round_to_multiple(int(round(height_int * scale_factor)), divisibility), floor_dim)
 
         # Megapixel count for the info display widget only; not a node output.
         actual_mp: float = (width_int * height_int) / 1000000
 
         info_string: str = (
             f"Mode:   {target_label}\n"
-            f"Base:   {width_int}x{height_int} ({actual_mp:.2f} MP)\n"
+            f"Base:   {width_int}x{height_int} ({actual_mp:.2f} MP, /{divisibility})\n"
             f"Scaled: {scaled_width}x{scaled_height} (x{scale_factor})\n"
             f"Keywords: {keywords}"
         )

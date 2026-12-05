@@ -8,6 +8,8 @@ Exports:
     get_logger: Return the shared ``ThatAIGod`` logger instance.
     handle_exceptions: Decorator wrapping a function in a try/except with structured logging.
     clamp_dimension: Clamp an integer dimension to [min, max].
+    sanitize_multiple: Coerce a divisibility value to the nearest allowed option.
+    min_aligned_dimension: Smallest dimension >= the floor that is a multiple of N.
     round_to_multiple: Round an integer to the nearest multiple (banker's rounding).
     round_down_to_multiple: Round an integer down to the nearest multiple.
     compute_aspect_ratio_dimensions: Compute (width, height) from a max-side and ratio.
@@ -33,6 +35,11 @@ DEFAULT_MIN_DIMENSION: int = 64
 DEFAULT_MAX_DIMENSION: int = 16384
 # ComfyUI requires image dimensions to be multiples of 8 for most model architectures.
 DEFAULT_MULTIPLE: int = 8
+# Divisibility options for nodes that generate target dimensions (powers of two,
+# 1 to 512).  8 is the universal baseline; 64 covers SDXL buckets and many video
+# models; larger values are headroom.  Must stay a power-of-two set so that the
+# aligned minimum dimension remains a valid multiple.
+ROUNDING_OPTIONS: tuple[int, ...] = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512)
 
 # ---------------------------------------------------------------------------
 # Structured logging configuration (structlog)
@@ -210,6 +217,43 @@ def clamp_dimension(value: int, min_val: int = DEFAULT_MIN_DIMENSION, max_val: i
     return max(min_val, min(value, max_val))
 
 
+def sanitize_multiple(value: Any, options: tuple[int, ...] = ROUNDING_OPTIONS) -> int:
+    """Coerce *value* to the nearest allowed rounding multiple.
+
+    Widget dropdowns constrain the UI, but linked inputs and hand-edited workflow
+    JSON can pass arbitrary values.  This snaps any non-option value to the
+    closest allowed option (falling back to :data:`DEFAULT_MULTIPLE` on a
+    non-numeric value), so dimension math always gets a valid power of two.
+
+    Args:
+        value: The raw divisibility value (int, numeric string, etc.).
+        options: Allowed divisibility options.
+
+    Returns:
+        One of *options*.
+    """
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        logging.getLogger("ThatAIGod").warning("Invalid divisibility %r; using %d", value, DEFAULT_MULTIPLE)
+        return DEFAULT_MULTIPLE
+    if number in options:
+        return number
+    nearest = min(options, key=lambda option: (abs(option - number), option))
+    logging.getLogger("ThatAIGod").warning("Divisibility %d is not an allowed option; using nearest %d", number, nearest)
+    return nearest
+
+
+def min_aligned_dimension(multiple: int = DEFAULT_MULTIPLE) -> int:
+    """Return the smallest dimension >= :data:`DEFAULT_MIN_DIMENSION` divisible by *multiple*.
+
+    Guards the minimum-size floor so it is itself a valid multiple of *multiple*
+    (e.g. ``multiple=48`` yields 96, not 64).
+    """
+    step = max(1, int(multiple))
+    return ((DEFAULT_MIN_DIMENSION + step - 1) // step) * step
+
+
 def round_to_multiple(value: int, multiple: int = DEFAULT_MULTIPLE) -> int:
     """Round *value* to the nearest *multiple* using banker's rounding (round-half-to-even).
 
@@ -236,23 +280,27 @@ def round_down_to_multiple(value: int, multiple: int = DEFAULT_MULTIPLE) -> int:
     return (value // multiple) * multiple
 
 
-def compute_aspect_ratio_dimensions(max_side: int, ratio: float) -> tuple[int, int]:
+def compute_aspect_ratio_dimensions(max_side: int, ratio: float, multiple: int = DEFAULT_MULTIPLE) -> tuple[int, int]:
     """Compute width and height from a max-side length and a width-to-height ratio.
 
     The longer side is set to *max_side*; the shorter side is derived from
-    *ratio*.  Both dimensions are rounded to the nearest :data:`DEFAULT_MULTIPLE`
-    (8 px) using banker's rounding and clamped to at least
-    :data:`DEFAULT_MIN_DIMENSION`.
+    *ratio*.  Both dimensions are rounded to the nearest *multiple* using
+    banker's rounding and clamped to at least the aligned minimum dimension
+    (:func:`min_aligned_dimension`), so the result is always a valid multiple.
 
     Args:
         max_side: The target pixel count for the longest side.
         ratio: Width-to-height ratio (e.g. ``16/9`` for landscape, ``2/3`` for portrait).
             A ratio of exactly ``1.0`` produces a square image.
+        multiple: Divisibility granularity (default: :data:`DEFAULT_MULTIPLE` = 8).
 
     Returns:
-        A ``(width, height)`` tuple rounded to :data:`DEFAULT_MULTIPLE` and clamped
-        to a minimum of :data:`DEFAULT_MIN_DIMENSION`.
+        A ``(width, height)`` tuple rounded to *multiple* and clamped to a
+        minimum that is itself a multiple of *multiple*.
     """
+    step = max(1, int(multiple))
+    floor_dim = min_aligned_dimension(step)
+
     if ratio > 1.0:
         w = float(max_side)
         h = max_side / ratio
@@ -263,8 +311,8 @@ def compute_aspect_ratio_dimensions(max_side: int, ratio: float) -> tuple[int, i
         w = float(max_side)
         h = float(max_side)
 
-    width_int = max(round_to_multiple(int(round(w))), DEFAULT_MIN_DIMENSION)
-    height_int = max(round_to_multiple(int(round(h))), DEFAULT_MIN_DIMENSION)
+    width_int = max(round_to_multiple(int(round(w)), step), floor_dim)
+    height_int = max(round_to_multiple(int(round(h)), step), floor_dim)
     return width_int, height_int
 
 
@@ -303,6 +351,8 @@ __all__: list[str] = [
     "ExternalServiceError",
     "handle_exceptions",
     "clamp_dimension",
+    "sanitize_multiple",
+    "min_aligned_dimension",
     "round_to_multiple",
     "round_down_to_multiple",
     "compute_aspect_ratio_dimensions",

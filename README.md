@@ -125,14 +125,15 @@ Calculates optimal image dimensions based on aspect ratio and scale factor.
 | Max Side Pixels | INT | Target resolution (256-16384) |
 | Aspect Ratio | Dropdown | 15 presets including random portrait/landscape |
 | Scale Factor | FLOAT | Multiplier for upscale dimensions |
+| Divisibility | Dropdown | Round Width/Height (and Scaled) to the nearest multiple: 1, 2, 4, 8, 16, 32, 64, 128, 256, 512 (default 8) |
 | seed | INT | For random ratio selection |
 
 | Output | Type | Description |
 |--------|------|-------------|
-| Width | INT | Base width (rounded to 8px) |
-| Height | INT | Base height (rounded to 8px) |
-| Scaled Width | INT | Width after scale factor |
-| Scaled Height | INT | Height after scale factor |
+| Width | INT | Base width (rounded to the Divisibility multiple) |
+| Height | INT | Base height (rounded to the Divisibility multiple) |
+| Scaled Width | INT | Width after scale factor (rounded to Divisibility) |
+| Scaled Height | INT | Height after scale factor (rounded to Divisibility) |
 | Scale Factor | FLOAT | The applied multiplier |
 | Keywords | STRING | Aspect ratio description for prompts |
 | Guide Size | INT | Min(width, height) |
@@ -238,22 +239,24 @@ Iterates through images in a directory using a seed-based index.
 
 Category: `ThatAIGod/Image Utils`
 
-Multi-select aspect ratios with constraint mode (max side or min side) and optional custom W:H ratio with scaling.
+Multi-select aspect ratios with constraint mode (max side, min side, or total pixels), optional custom W:H ratio, configurable divisibility and scaling.
 
 | Input | Type | Description |
 |-------|------|-------------|
-| Limit By | Dropdown | `Max Side` or `Min Side` constraint for the Pixels value |
-| Pixels | INT | Pixel budget for the constrained side (1-16384) |
+| Limit By | Dropdown | `Max Side`, `Min Side`, or `Total Pixels` constraint for the Pixels value |
+| Pixels | INT | Pixel budget for the constrained side (1-16384) or total area (up to 16384²); remembered per mode |
 | Scale Factor | FLOAT | Multiplier for Scaled Width/Height outputs |
+| Divisibility | Dropdown | Round Width/Height (and Scaled) to the nearest multiple: 1, 2, 4, 8, 16, 32, 64, 128, 256, 512 (default 8) |
 | Aspect Ratio Config | STRING | JSON config managed by the frontend UI with toggle buttons for each ratio, batch selectors (All/Portraits/Landscapes), and a custom W:H ratio input |
-| seed | INT | Seed for random ratio selection from the active set |
+| mode | Dropdown | `Deterministic (Seed)` or `Random (No Repeat)` ratio selection |
+| seed | INT | Seed for deterministic mode |
 
 | Output | Type | Description |
 |--------|------|-------------|
-| Width | INT | Base width (rounded to 8px) |
-| Height | INT | Base height (rounded to 8px) |
-| Scaled Width | INT | Width after scale factor |
-| Scaled Height | INT | Height after scale factor |
+| Width | INT | Base width (rounded to the Divisibility multiple) |
+| Height | INT | Base height (rounded to the Divisibility multiple) |
+| Scaled Width | INT | Width after scale factor (rounded to Divisibility) |
+| Scaled Height | INT | Height after scale factor (rounded to Divisibility) |
 | Scale Factor | FLOAT | The applied multiplier |
 | Keywords | STRING | Aspect ratio description for prompts |
 | Guide Size | INT | Min(width, height) |

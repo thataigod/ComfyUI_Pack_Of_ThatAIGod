@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 - Dynamic Resolution Selector node with multi-select aspect ratios, constraint mode (max/min side), and custom W:H ratio
+- Dynamic Resolution Picker and Resolution Selector: configurable divisibility (nearest multiple, 1–512 powers of two) applied to base and scaled dimensions
 - Frontend UI for batch-selecting aspect ratios (Select All, Portraits, Landscapes)
 - Image Saver Plus: AVIF output (8/10-bit YUV420, sRGB/HDR/HDR PQ, CRF, still or animated) and EXR output (16/32-bit float, sRGB/HDR/linear/ACEScg)
 - Image Saver Plus: 16-bit PNG output and PNG grayscale/RGB/RGBA channel conversion

@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import random
 import unittest
 
+from _utils import ROUNDING_OPTIONS
 from Dynamic_Resolution_Picker import DynamicResolution
 
 
@@ -207,6 +208,62 @@ class TestDynamicResolution(unittest.TestCase):
         label, ratio = self.node._resolve_ratio("Unknown Ratio", rng)
         self.assertEqual(label, "Square 1:1")
         self.assertEqual(ratio, 1.0)
+
+    # --- Divisibility ---
+
+    def test_input_types_include_divisibility(self):
+        schema = DynamicResolution.INPUT_TYPES()["required"]
+        self.assertIn("Divisibility", schema)
+        self.assertEqual(list(schema["Divisibility"][0]), list(ROUNDING_OPTIONS))
+
+    def test_default_divisibility_matches_legacy(self):
+        common = {"Max Side Pixels": 1024, "Aspect Ratio": "Landscape 16:9 (HD)", "Scale Factor": 1.0, "seed": 0}
+        legacy = self.node.calculate(**common)
+        explicit = self.node.calculate(**{**common, "Divisibility": 8})
+        self.assertEqual(legacy["result"], explicit["result"])
+
+    def test_divisibility_64_applies_to_base_and_scaled(self):
+        result = self.node.calculate(
+            **{
+                "Max Side Pixels": 2048,
+                "Aspect Ratio": "Landscape 16:9 (HD)",
+                "Scale Factor": 1.5,
+                "Divisibility": 64,
+                "seed": 0,
+            }
+        )
+        w, h, sw, sh = result["result"][0], result["result"][1], result["result"][2], result["result"][3]
+        self.assertEqual(w % 64, 0)
+        self.assertEqual(h % 64, 0)
+        self.assertEqual(sw % 64, 0)
+        self.assertEqual(sh % 64, 0)
+
+    def test_invalid_divisibility_snaps_to_nearest(self):
+        with self.assertLogs("ThatAIGod", level="WARNING"):
+            result = self.node.calculate(
+                **{
+                    "Max Side Pixels": 1024,
+                    "Aspect Ratio": "Square 1:1",
+                    "Scale Factor": 1.0,
+                    "Divisibility": 48,
+                    "seed": 0,
+                }
+            )
+        w, h = result["result"][0], result["result"][1]
+        self.assertEqual(w % 32, 0)
+        self.assertEqual(h % 32, 0)
+
+    def test_divisibility_aligned_floor(self):
+        result = self.node.calculate(
+            **{
+                "Max Side Pixels": 64,
+                "Aspect Ratio": "Square 1:1",
+                "Scale Factor": 1.0,
+                "Divisibility": 128,
+                "seed": 0,
+            }
+        )
+        self.assertEqual((result["result"][0], result["result"][1]), (128, 128))
 
 
 if __name__ == "__main__":
