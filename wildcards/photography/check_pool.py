@@ -6,9 +6,10 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 
-def emit(*args, **kwargs):
+def emit(*args: object, **kwargs: Any) -> None:
     sep = kwargs.pop("sep", " ")
     end = kwargs.pop("end", "\n")
     stream = kwargs.pop("file", sys.stdout)
@@ -46,7 +47,7 @@ def main() -> int:
         if len(lines) != expected:
             emit(f"[ERROR] {rel}: {len(lines)} active lines, expected {expected}")
             errors += 1
-        seen = {}
+        seen: dict[str, int] = {}
         for lno, text in lines:
             if text in seen:
                 emit(f"[ERROR] {rel}:{lno} duplicate of line {seen[text]}")

@@ -11,9 +11,10 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
-def emit(*args, **kwargs):
+def emit(*args: object, **kwargs: Any) -> None:
     sep = kwargs.pop("sep", " ")
     end = kwargs.pop("end", "\n")
     stream = kwargs.pop("file", sys.stdout)
