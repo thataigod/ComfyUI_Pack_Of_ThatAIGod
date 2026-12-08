@@ -1,0 +1,5 @@
+__photography/scenes/wildlife/ph_sc_wld_forest_india__
+__photography/scenes/wildlife/ph_sc_wld_wetland__
+__photography/scenes/wildlife/ph_sc_wld_savanna__
+__photography/scenes/wildlife/ph_sc_wld_boreal_mtn__
+__photography/scenes/wildlife/ph_sc_wld_arctic__

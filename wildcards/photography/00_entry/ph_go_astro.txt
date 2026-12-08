@@ -1,0 +1,4 @@
+__photography/scenes/astro/ph_sc_ast_milky_way__
+__photography/scenes/astro/ph_sc_ast_star_trails__
+__photography/scenes/astro/ph_sc_ast_moon__
+__photography/scenes/astro/ph_sc_ast_deep_sky__

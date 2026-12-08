@@ -1,0 +1,15 @@
+__photography/00_entry/ph_go_people__
+__photography/00_entry/ph_go_street__
+__photography/00_entry/ph_go_landscape__
+__photography/00_entry/ph_go_arch__
+__photography/00_entry/ph_go_food__
+__photography/00_entry/ph_go_wildlife__
+__photography/00_entry/ph_go_macro__
+__photography/00_entry/ph_go_astro__
+__photography/00_entry/ph_go_aerial__
+__photography/00_entry/ph_go_underwater__
+__photography/00_entry/ph_go_abstract__
+__photography/00_entry/ph_go_sports__
+__photography/00_entry/ph_go_editorial__
+__photography/00_entry/ph_go_documentary__
+__photography/00_entry/ph_go_mono__

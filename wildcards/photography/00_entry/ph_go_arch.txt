@@ -1,0 +1,3 @@
+__photography/scenes/arch/ph_sc_arc_sunlit_int__
+__photography/scenes/arch/ph_sc_arc_vernacular__
+__photography/scenes/arch/ph_sc_arc_modern__

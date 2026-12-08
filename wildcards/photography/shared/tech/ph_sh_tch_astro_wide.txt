@@ -1,0 +1,20 @@
+20s at f/1.8 and ISO 3200
+15s at f/2.8 and ISO 6400
+25s at f/2.0 and ISO 3200
+18s at f/2.8 and ISO 4000
+10s at f/1.8 and ISO 6400
+30s at f/1.8 and ISO 1600
+tracked 120s exposures stacked from 20 frames
+tracked 90s exposures stacked from 12 frames
+tracked 180s exposures stacked from 16 frames
+tracked 240s exposures stacked from 24 frames
+15s at f/2.0 and ISO 5000
+25s at f/2.8 and ISO 3200
+20s at f/1.8 and ISO 4000
+12s at f/2.8 and ISO 5000
+22s at f/2.2 and ISO 2500
+16s at f/2.0 and ISO 3200
+tracked 150s exposures stacked from 18 frames
+20s at f/2.8 and ISO 2000
+14s at f/1.8 and ISO 5000
+tracked 200s exposures stacked from 22 frames

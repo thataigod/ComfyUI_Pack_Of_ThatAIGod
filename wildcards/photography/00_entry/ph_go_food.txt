@@ -1,0 +1,3 @@
+__photography/scenes/food/ph_sc_fod_table__
+__photography/scenes/food/ph_sc_fod_prep__
+__photography/scenes/food/ph_sc_fod_still__

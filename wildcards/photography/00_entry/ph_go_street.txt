@@ -1,0 +1,3 @@
+__photography/scenes/street/ph_sc_str_day_life__
+__photography/scenes/street/ph_sc_str_rain_dusk__
+__photography/scenes/street/ph_sc_str_night_glow__

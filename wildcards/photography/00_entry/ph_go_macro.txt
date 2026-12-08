@@ -1,0 +1,4 @@
+__photography/scenes/macro_nature/ph_sc_mac_monsoon__
+__photography/scenes/macro_nature/ph_sc_mac_western_ghats__
+__photography/scenes/macro_nature/ph_sc_mac_himalaya__
+__photography/scenes/macro_nature/ph_sc_mac_desert__

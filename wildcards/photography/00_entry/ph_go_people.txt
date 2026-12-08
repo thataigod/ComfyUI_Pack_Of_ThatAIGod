@@ -1,0 +1,4 @@
+__photography/scenes/people/ph_sc_ppl_indoor_candid__
+__photography/scenes/people/ph_sc_ppl_indoor_portrait__
+__photography/scenes/people/ph_sc_ppl_outdoor_env__
+__photography/scenes/people/ph_sc_ppl_craft_work__

@@ -1,0 +1,5 @@
+__photography/scenes/documentary/ph_sc_doc_rural_work__
+__photography/scenes/documentary/ph_sc_doc_craft_work__
+__photography/scenes/documentary/ph_sc_doc_urban_work__
+__photography/scenes/documentary/ph_sc_doc_coastal_work__
+__photography/scenes/documentary/ph_sc_doc_community__

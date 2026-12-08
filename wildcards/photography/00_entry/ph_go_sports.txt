@@ -1,0 +1,4 @@
+__photography/scenes/sports/ph_sc_spt_field__
+__photography/scenes/sports/ph_sc_spt_track__
+__photography/scenes/sports/ph_sc_spt_motorsport__
+__photography/scenes/sports/ph_sc_spt_water__

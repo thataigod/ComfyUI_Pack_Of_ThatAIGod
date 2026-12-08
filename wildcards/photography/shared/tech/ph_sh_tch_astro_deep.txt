@@ -1,0 +1,20 @@
+60 stacked 3-minute exposures
+40 stacked 5-minute narrowband exposures
+30 stacked 2-minute unguided exposures
+120 stacked 60-second tracked exposures
+a 6-panel mosaic of tracked exposures
+90s sub-exposures stacked from 30 frames
+120s sub-exposures stacked from 50 frames
+180s sub-exposures stacked from 36 frames
+300s sub-exposures stacked from 24 frames
+stacked narrowband exposures totaling 8 hours
+stacked 120s exposures totaling 6 hours
+45s sub-exposures stacked from 40 frames
+60s sub-exposures stacked from 40 frames
+a deep-sky mosaic of 8 overlapping panels
+240s sub-exposures stacked from 20 frames
+a 4-panel mosaic of narrowband exposures
+150s sub-exposures stacked from 32 frames
+200s sub-exposures stacked from 28 frames
+a 12-panel mosaic of tracked narrowband frames
+stacked 5-minute exposures totaling 10 hours

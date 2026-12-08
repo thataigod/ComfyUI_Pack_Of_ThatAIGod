@@ -1,0 +1,2 @@
+__photography/scenes/editorial/ph_sc_edi_studio__
+__photography/scenes/editorial/ph_sc_edi_street__

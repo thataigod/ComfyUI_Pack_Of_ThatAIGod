@@ -1,0 +1,14 @@
+__photography/scenes/mono/ph_sc_mono_people__
+__photography/scenes/mono/ph_sc_mono_street__
+__photography/scenes/mono/ph_sc_mono_landscape__
+__photography/scenes/mono/ph_sc_mono_arch__
+__photography/scenes/mono/ph_sc_mono_food__
+__photography/scenes/mono/ph_sc_mono_wildlife__
+__photography/scenes/mono/ph_sc_mono_macro__
+__photography/scenes/mono/ph_sc_mono_astro__
+__photography/scenes/mono/ph_sc_mono_aerial__
+__photography/scenes/mono/ph_sc_mono_underwater__
+__photography/scenes/mono/ph_sc_mono_abstract__
+__photography/scenes/mono/ph_sc_mono_sports__
+__photography/scenes/mono/ph_sc_mono_editorial__
+__photography/scenes/mono/ph_sc_mono_documentary__

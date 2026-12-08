@@ -1,0 +1,4 @@
+__photography/scenes/landscape/ph_sc_lnd_mountain__
+__photography/scenes/landscape/ph_sc_lnd_coastal__
+__photography/scenes/landscape/ph_sc_lnd_arid__
+__photography/scenes/landscape/ph_sc_lnd_forest_valley__

@@ -1,0 +1,3 @@
+__photography/scenes/abstract/ph_sc_abs_texture__
+__photography/scenes/abstract/ph_sc_abs_minimal__
+__photography/scenes/abstract/ph_sc_abs_reflection__

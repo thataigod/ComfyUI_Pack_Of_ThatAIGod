@@ -1,0 +1,4 @@
+__photography/scenes/aerial/ph_sc_aer_river_delta__
+__photography/scenes/aerial/ph_sc_aer_farmland__
+__photography/scenes/aerial/ph_sc_aer_city__
+__photography/scenes/aerial/ph_sc_aer_coast__
