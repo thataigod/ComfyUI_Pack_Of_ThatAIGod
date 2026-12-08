@@ -1,0 +1,5 @@
+__photography_india/scenes/street/ph_sc_in_str_bazaar__
+__photography_india/scenes/street/ph_sc_in_str_monsoon__
+__photography_india/scenes/street/ph_sc_in_str_night__
+__photography_india/scenes/street/ph_sc_in_str_railway__
+__photography_india/scenes/street/ph_sc_in_str_small_town__

@@ -1,0 +1,6 @@
+__photography_india/scenes/landscape/ph_sc_in_lnd_himalaya__
+__photography_india/scenes/landscape/ph_sc_in_lnd_desert__
+__photography_india/scenes/landscape/ph_sc_in_lnd_coast__
+__photography_india/scenes/landscape/ph_sc_in_lnd_island__
+__photography_india/scenes/landscape/ph_sc_in_lnd_plateau__
+__photography_india/scenes/landscape/ph_sc_in_lnd_riverine__

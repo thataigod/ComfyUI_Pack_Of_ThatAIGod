@@ -1,0 +1,4 @@
+__photography_india/scenes/aerial/ph_sc_in_aer_river_delta__
+__photography_india/scenes/aerial/ph_sc_in_aer_city__
+__photography_india/scenes/aerial/ph_sc_in_aer_coast__
+__photography_india/scenes/aerial/ph_sc_in_aer_farmland__

@@ -1,0 +1,4 @@
+__photography_india/scenes/people/ph_sc_in_ppl_studio__
+__photography_india/scenes/people/ph_sc_in_ppl_outdoor__
+__photography_india/scenes/people/ph_sc_in_ppl_urban__
+__photography_india/scenes/people/ph_sc_in_ppl_festival__

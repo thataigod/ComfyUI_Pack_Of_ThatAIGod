@@ -1,0 +1,5 @@
+__photography_india/scenes/arch/ph_sc_in_arc_temple__
+__photography_india/scenes/arch/ph_sc_in_arc_modern__
+__photography_india/scenes/arch/ph_sc_in_arc_monument__
+__photography_india/scenes/arch/ph_sc_in_arc_sacred_other__
+__photography_india/scenes/arch/ph_sc_in_arc_vernacular__

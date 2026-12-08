@@ -1,0 +1,5 @@
+__photography_india/scenes/documentary/ph_sc_in_doc_rural__
+__photography_india/scenes/documentary/ph_sc_in_doc_craft__
+__photography_india/scenes/documentary/ph_sc_in_doc_coastal__
+__photography_india/scenes/documentary/ph_sc_in_doc_community__
+__photography_india/scenes/documentary/ph_sc_in_doc_urban__

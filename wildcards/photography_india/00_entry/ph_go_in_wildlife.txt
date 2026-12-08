@@ -1,0 +1,5 @@
+__photography_india/scenes/wildlife/ph_sc_in_wld_tiger__
+__photography_india/scenes/wildlife/ph_sc_in_wld_wetland__
+__photography_india/scenes/wildlife/ph_sc_in_wld_himalaya__
+__photography_india/scenes/wildlife/ph_sc_in_wld_northeast__
+__photography_india/scenes/wildlife/ph_sc_in_wld_western_ghats__
